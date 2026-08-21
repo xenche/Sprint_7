@@ -33,4 +33,5 @@ class TestGetOrdersList:
     @allure.description("Проверка: в тело ответа возвращается список заказов")
     def test_get_orders_list_returns_orders(self):
         response = ApiOrder.get_orders_list()
+        assert response.status_code == 200, f"Ожидался статус 200, получен {response.status_code}"
         assert "orders" in response.json(), "Ответ должен содержать поле 'orders'"

@@ -37,6 +37,7 @@ class TestCreateCourier:
         first_name = credentials[2]
         response2 = ApiCourier.create_courier(login, password, first_name)
         assert response2.status_code == 409, "Ожидался статус 409 Conflict"
+        assert response2.json() == {"code":409,"message":"Этот логин уже используется. Попробуйте другой."}, 'Ожидался ответ {"code":409,"message":"Этот логин уже используется. Попробуйте другой."}'
         ApiCourier.delete_courier(login, password)
 
     @allure.title("Создание курьера без логина - статус 400")
@@ -50,6 +51,7 @@ class TestCreateCourier:
         }
         response = requests.post(f'{BASE_URL}/courier', json=payload)
         assert response.status_code == 400, "Ожидался статус 400 Bad Request"
+        assert response.json() == {"code":400,"message":"Недостаточно данных для создания учетной записи"}, 'Ожидался ответ {"code":400,"message":"Недостаточно данных для создания учетной записи"}'
 
     @allure.title("Создание курьера без пароля - статус 400")
     @allure.description("Проверка: чтобы создать курьера, нужно передать все обязательные поля, проверка без пароля - статус код 400")
@@ -62,6 +64,7 @@ class TestCreateCourier:
         }
         response = requests.post(f'{BASE_URL}/courier', json=payload)
         assert response.status_code == 400, "Ожидался статус 400 Bad Request"
+        assert response.json() == {"code":400,"message":"Недостаточно данных для создания учетной записи"}, 'Ожидался ответ {"code":400,"message":"Недостаточно данных для создания учетной записи"}'
 
     @allure.title("Создание курьера с существующим логином - статус 409")
     @allure.description("Проверка: если создать пользователя с логином, который уже есть - статус код 409")
@@ -71,6 +74,7 @@ class TestCreateCourier:
         existing_password = credentials[1]
         response2 = ApiCourier.create_courier(login=existing_login)
         assert response2.status_code == 409, "Ожидался статус 409 Conflict"
+        assert response2.json() == {"code":409,"message":"Этот логин уже используется. Попробуйте другой."}, 'Ожидался ответ {"code":409,"message":"Этот логин уже используется. Попробуйте другой."}'
         ApiCourier.delete_courier(existing_login, existing_password)
 
 
@@ -95,6 +99,7 @@ class TestCourierLogin:
     def test_login_requires_all_fields_without_login(self):
         response = requests.post(f'{BASE_URL}/courier/login', json={"password": "test"})
         assert response.status_code == 400, "Ожидался статус 400 Bad Request"
+        assert response.json() == {"code":400,"message":"Недостаточно данных для входа"}, 'Ожидался ответ {"code":400,"message":"Недостаточно данных для входа"}'
 
     @allure.title("Авторизация курьера без пароля - статус 400")
     @allure.description("Проверка: для авторизации нужно передать все обязательные поля, без пароля - статус код 400")
@@ -102,12 +107,14 @@ class TestCourierLogin:
     def test_login_requires_all_fields_without_password(self):
         response = requests.post(f'{BASE_URL}/courier/login', json={"login": "test"})
         assert response.status_code == 400, "Ожидался статус 400 Bad Request"
+        assert response.json() == {"code":400,"message":"Недостаточно данных для входа"}, 'Ожидался ответ {"code":400,"message":"Недостаточно данных для входа"}'
 
     @allure.title("Авторизация курьера с неправильным паролем - статус 404")
     @allure.description("Проверка: если неправльно указать пароль - статус код 404")
     def test_login_with_wrong_password(self, new_courier):
         response = ApiCourier.login_courier(new_courier["login"], "wrong_password")
         assert response.status_code == 404, "Ожидался статус 404 Not Found"
+        assert response.json() == {"code":404,"message":"Учетная запись не найдена"}, 'Ожидался ответ {"code":404,"message":"Учетная запись не найдена"}'
         ApiCourier.delete_courier(new_courier["login"], new_courier["password"])
 
     @allure.title("Авторизация курьера с неправильным логином - статус 404")
@@ -115,6 +122,7 @@ class TestCourierLogin:
     def test_login_with_wrong_login(self, new_courier):
         response = ApiCourier.login_courier("nonexistent_login", new_courier["password"])
         assert response.status_code == 404, "Ожидался статус 404 Not Found"
+        assert response.json() == {"code":404,"message":"Учетная запись не найдена"}, 'Ожидался ответ {"code":404,"message":"Учетная запись не найдена"}'
         ApiCourier.delete_courier(new_courier["login"], new_courier["password"])
  
     @allure.title("Авторизация курьера с несуществующим пользователем - статус 404")
@@ -122,3 +130,4 @@ class TestCourierLogin:
     def test_login_nonexistent_user(self):
         response = ApiCourier.login_courier(generate_random_string(10), generate_random_string(10))
         assert response.status_code == 404, "Ожидался статус 404 Not Found"
+        assert response.json() == {"code":404,"message":"Учетная запись не найдена"}, 'Ожидался ответ {"code":404,"message":"Учетная запись не найдена"}'

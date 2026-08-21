@@ -1,7 +1,7 @@
 import pytest
 import random
 import string
-
+from data.urls import BASE_URL
 import requests
 
 
@@ -19,7 +19,7 @@ def register_new_courier_and_return_login_password():
         "password": password,
         "firstName": first_name
     }
-    response = requests.post('https://qa-scooter.education-services.ru/api/v1/courier', json=payload)
+    response = requests.post(f'{BASE_URL}/courier', json=payload)
     if response.status_code == 201:
         return [login, password, first_name]
     return []
