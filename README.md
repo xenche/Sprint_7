@@ -38,6 +38,7 @@ Sprint_7/
 - [`ApiCourier`](api_methods/api_courier.py:9) — класс для работы с API курьеров:
   - `create_courier()` — создание нового курьера
   - `login_courier()` — авторизация курьера
+  - `delete_courier()` — удаление курьера
 
 - [`ApiOrder`](api_methods/api_order.py:5) — класс для работы с API заказов:
   - `create_order()` — создание нового заказа

@@ -21,3 +21,11 @@ class ApiCourier:
             "password": password
         }
         return requests.post(f'{BASE_URL}/courier/login', json=payload)
+
+    @staticmethod
+    def delete_courier(login, password):
+        payload = {
+            "login": login,
+            "password": password
+        }
+        return requests.delete(f'{BASE_URL}/courier', json=payload)

@@ -1,7 +1,7 @@
 import allure
 import pytest
 from api_methods.api_order import ApiOrder
-from conftest import generate_random_string, get_order_payload
+from conftest import get_order_payload
 
 
 class TestCreateOrder:
